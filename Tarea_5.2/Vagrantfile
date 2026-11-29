@@ -1,0 +1,67 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# ==============================================================================
+# Unidad 5 - Tarea 5.2: Despliegue de entorno virtualizado y gestión de redes
+# Hipervisor Tipo 2: Oracle VirtualBox mediante Vagrant
+# ==============================================================================
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "generic/ubuntu2204"
+
+  # Configuración global de carpetas compartidas (Host <-> Guest)
+  config.vm.synced_folder "./shared_data", "/mnt/shared", create: true,
+    mount_options: ["dmode=775", "fmode=664"]
+
+  # Servidor A (Backend 1 - Aislado en Host-Only / Salida NAT)
+  config.vm.define "servidor-a" do |node|
+    node.vm.hostname = "servidor-a"
+    
+    # 1. Adaptador Red Host-Only (Segmento Privado Backend)
+    node.vm.network "private_network", ip: "192.168.56.11", netmask: "255.255.255.0"
+    
+    # 2. Adaptador Modo Puente (Bridged a red física - Opcional según adaptador host)
+    # Descomentar la siguiente línea para vincular directamente al switch/LAN físico:
+    # node.vm.network "public_network", use_dhcp_assigned_default_route: false
+
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "U5-Tarea5.2-servidor-a"
+      vb.cpus = 2
+      vb.memory = 2048
+      
+      # Compartición y ajuste dinámico de recursos físicos:
+      vb.customize ["modifyvm", :id, "--cpuexecutioncap", "100"]
+      # Habilitar soporte de Memory Ballooning (recuperación dinámica de RAM)
+      vb.customize ["modifyvm", :id, "--guestmemoryballoon", "512"]
+      # Disco duro en aprovisionamiento fino (Thin Provisioning por defecto en formato VDI dinámico)
+      vb.customize ["modifyvm", :id, "--ioapic", "on"]
+    end
+
+    node.vm.provision "shell", path: "scripts/provision_vbox.sh", args: ["servidor-a", "192.168.56.11"]
+  end
+
+  # Servidor B (Backend 2 - Aislado en Host-Only / Servicio Web Interno)
+  config.vm.define "servidor-b" do |node|
+    node.vm.hostname = "servidor-b"
+    
+    # 1. Adaptador Red Host-Only (Segmento Privado Backend)
+    node.vm.network "private_network", ip: "192.168.56.12", netmask: "255.255.255.0"
+    
+    # 2. Adaptador Modo Puente (Bridged a red física - Opcional según adaptador host)
+    # Descomentar la siguiente línea para vincular directamente al switch/LAN físico:
+    # node.vm.network "public_network", use_dhcp_assigned_default_route: false
+
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "U5-Tarea5.2-servidor-b"
+      vb.cpus = 2
+      vb.memory = 2048
+      
+      # Ajuste dinámico de recursos físicos:
+      vb.customize ["modifyvm", :id, "--cpuexecutioncap", "100"]
+      vb.customize ["modifyvm", :id, "--guestmemoryballoon", "512"]
+      vb.customize ["modifyvm", :id, "--ioapic", "on"]
+    end
+
+    node.vm.provision "shell", path: "scripts/provision_vbox.sh", args: ["servidor-b", "192.168.56.12"]
+  end
+end

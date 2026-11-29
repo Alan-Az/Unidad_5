@@ -1,0 +1,10 @@
+# Entornos virtuales y Vagrant
+.vagrant/
+*.log
+
+# Appliances pesadas generadas localmente
+Tarea_5.3/appliances/*.ova
+
+# Temporales de sistema
+Thumbs.db
+.DS_Store

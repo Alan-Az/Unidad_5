@@ -1,0 +1,91 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# ==============================================================================
+# Unidad 5 - Tarea 5.3: Proyecto Integrador de Virtualización de Servicios
+# Infraestructura como Código (IaC) - Topología Cliente/Servidor Segura
+# ==============================================================================
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "generic/ubuntu2204"
+
+  # Configuración global del proveedor VirtualBox
+  config.vm.provider "virtualbox" do |vb|
+    vb.customize ["modifyvm", :id, "--ioapic", "on"]
+    # Thin provisioning de discos VDI por defecto en VirtualBox
+  end
+
+  # ----------------------------------------------------------------------------
+  # 1. NODO INFRAESTRUCTURA (DNS y DHCP) - 10.55.0.10
+  # ----------------------------------------------------------------------------
+  config.vm.define "infra" do |node|
+    node.vm.hostname = "infra.lab.test"
+    # Interfaz en Red Interna Aislada (No expuesta a LAN física)
+    node.vm.network "private_network", ip: "10.55.0.10", netmask: "255.255.255.0",
+      virtualbox__intnet: "u5_isolated_lan"
+
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "U5-Tarea5.3-infra"
+      vb.memory = 1024
+      vb.cpus = 1
+      vb.customize ["modifyvm", :id, "--guestmemoryballoon", "256"]
+    end
+
+    node.vm.provision "shell", path: "scripts/provision_infra.sh"
+  end
+
+  # ----------------------------------------------------------------------------
+  # 2. NODO DATOS (Base de Datos MariaDB y Almacenamiento Compartido NFS) - 10.55.0.30
+  # ----------------------------------------------------------------------------
+  config.vm.define "datos" do |node|
+    node.vm.hostname = "datos.lab.test"
+    node.vm.network "private_network", ip: "10.55.0.30", netmask: "255.255.255.0",
+      virtualbox__intnet: "u5_isolated_lan"
+
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "U5-Tarea5.3-datos"
+      vb.memory = 2048
+      vb.cpus = 2
+      vb.customize ["modifyvm", :id, "--guestmemoryballoon", "512"]
+    end
+
+    node.vm.provision "shell", path: "scripts/provision_datos.sh"
+  end
+
+  # ----------------------------------------------------------------------------
+  # 3. NODO WEB (Servidor Web Nginx HTTPS y Aplicación) - 10.55.0.20
+  # ----------------------------------------------------------------------------
+  config.vm.define "web" do |node|
+    node.vm.hostname = "web.lab.test"
+    node.vm.network "private_network", ip: "10.55.0.20", netmask: "255.255.255.0",
+      virtualbox__intnet: "u5_isolated_lan"
+
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "U5-Tarea5.3-web"
+      vb.memory = 2048
+      vb.cpus = 2
+      vb.customize ["modifyvm", :id, "--guestmemoryballoon", "512"]
+    end
+
+    node.vm.provision "shell", path: "scripts/provision_web.sh"
+  end
+
+  # ----------------------------------------------------------------------------
+  # 4. NODO CLIENTE (Cliente de Pruebas con recepción DHCP)
+  # ----------------------------------------------------------------------------
+  config.vm.define "cliente" do |node|
+    node.vm.hostname = "cliente.lab.test"
+    # Interfaz conectada a la red interna que obtendrá IP por DHCP desde nodo 'infra'
+    node.vm.network "private_network", type: "dhcp",
+      virtualbox__intnet: "u5_isolated_lan"
+
+    node.vm.provider "virtualbox" do |vb|
+      vb.name = "U5-Tarea5.3-cliente"
+      vb.memory = 1024
+      vb.cpus = 1
+      vb.customize ["modifyvm", :id, "--guestmemoryballoon", "256"]
+    end
+
+    node.vm.provision "shell", path: "scripts/provision_cliente.sh"
+  end
+end

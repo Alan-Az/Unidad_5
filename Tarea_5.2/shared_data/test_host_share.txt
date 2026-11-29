@@ -1,0 +1,5 @@
+# Archivo de prueba de carpeta compartida (Host <-> Huéspedes)
+# Creado en el anfitrión para verificar la compartición de recursos físicos en Tarea 5.2.
+TIMESTAMP=2026-11-29
+STATUS=SHARED_ACTIVE
+ORIGIN=ANFITRION_WINDOWS
