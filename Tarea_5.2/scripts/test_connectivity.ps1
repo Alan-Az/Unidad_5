@@ -68,4 +68,14 @@ Run-Test "Prueba de Aislamiento: Intento de conexión a puerto no publicado (808
     }
 }
 
+# 6. Prueba de Conectividad hacia segmento interno de Hyper-V desde el Anfitrión
+Run-Test "Prueba ICMP Anfitrión -> Servidor C Hyper-V ($HyperV_IP)" {
+    $ping = Test-Connection -ComputerName $HyperV_IP -Count 2 -Quiet
+    if ($ping) {
+        "Respuesta exitosa en segmento interno Hyper-V ($HyperV_IP)."
+    } else {
+        "Sin respuesta de $HyperV_IP (esperado si la VM Hyper-V no tiene SO iniciado o IP asignada)."
+    }
+}
+
 Write-Host "`n[+] Batería de pruebas de conectividad finalizada." -ForegroundColor Cyan

@@ -120,6 +120,6 @@ Write-Host "`n[5/5] Habilitando integración anfitrión-huésped (Compartición 
 Enable-VMIntegrationService -VMName $VMName -Name "Guest Service Interface" -ErrorAction SilentlyContinue
 
 Write-Host "`n[+] Configuración de Hyper-V completada con éxito." -ForegroundColor Green
-Write-Host "Resumen de recursos asignados a $VMName:" -ForegroundColor Cyan
+Write-Host "Resumen de recursos asignados a ${VMName}:" -ForegroundColor Cyan
 Get-VM -Name $VMName | Select-Object Name, State, CPUUsage, MemoryAssigned, Uptime | Format-Table -AutoSize
 Get-VMNetworkAdapter -VMName $VMName | Select-Object SwitchName, IPAddresses, MacAddress | Format-Table -AutoSize

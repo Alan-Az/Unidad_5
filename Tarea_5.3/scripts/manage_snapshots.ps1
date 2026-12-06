@@ -52,12 +52,12 @@ Write-Host "`n[Paso 3] Induciendo fallo controlado de configuración en servidor
 Write-Host "Simulando corrupción de archivo crítico y caída del servicio Nginx..." -ForegroundColor Red
 vagrant ssh web -c "sudo systemctl stop nginx && sudo rm -f /etc/nginx/sites-enabled/default"
 
-# Validar que el servicio está caído
-Write-Host "Comprobando caída del servicio HTTPS (Esperado: Fallo de conexión)..."
-try {
-    $req = Invoke-WebRequest -Uri "https://10.55.0.20" -TimeoutSec 3 -SkipCertificateCheck -ErrorAction Stop
+# Validar que el servicio está caído desde el nodo cliente (dentro de la red interna aislada)
+Write-Host "Comprobando caída del servicio HTTPS desde nodo cliente (Esperado: Fallo de conexión)..."
+vagrant ssh cliente -c "curl -sk --connect-timeout 3 https://10.55.0.20 >/dev/null" 2>$null
+if ($LASTEXITCODE -eq 0) {
     Write-Warning "El servicio todavía responde."
-} catch {
+} else {
     Write-Host "Servicio NO disponible. Contingencia reproducida con éxito." -ForegroundColor Red
 }
 
@@ -67,7 +67,10 @@ $downTimeStart = Get-Date
 Write-Host "`n[Paso 4] Iniciando restauración desde el Snapshot '$SnapshotName'..." -ForegroundColor Yellow
 if ($hasVBox) {
     & $VBoxManagePath snapshot $VMName restore $SnapshotName
-    & $VBoxManagePath startvm $VMName --type headless
+    $vmInfo = & $VBoxManagePath showvminfo $VMName --machinereadable | Out-String
+    if ($vmInfo -notmatch 'VMState="running"') {
+        & $VBoxManagePath startvm $VMName --type headless
+    }
 } else {
     vagrant snapshot restore web $SnapshotName
 }
@@ -79,6 +82,7 @@ $rtoSeconds = [math]::Round(($downTimeEnd - $downTimeStart).TotalSeconds, 2)
 Write-Host "`n[Paso 5] Verificando recuperación del servicio..." -ForegroundColor Yellow
 Start-Sleep -Seconds 5
 vagrant ssh web -c "sudo systemctl is-active nginx"
+vagrant ssh cliente -c "curl -sk --connect-timeout 5 -o /dev/null -w 'HTTP %{http_code}\n' https://10.55.0.20/"
 
 Write-Host "`n=================================================================" -ForegroundColor Green
 Write-Host " Bitácora de Contingencia Completada con Éxito                  " -ForegroundColor Green

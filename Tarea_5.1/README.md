@@ -1,6 +1,6 @@
 # Tarea 5.1: arquitecturas de virtualización
 
-Esta carpeta contiene el estudio técnico y el guion de exposición. El PDF final y las imágenes de los diagramas están pendientes de generación y revisión visual.
+Esta carpeta contiene el estudio técnico, su versión en PDF y el guion de exposición. Los campos de alumno, asignatura y fecha en `estudio_analitico.md` deben completarse antes de la entrega final.
 
 - [Estudio analítico](estudio_analitico.md)
 - [Guion del video](guion_video.md)

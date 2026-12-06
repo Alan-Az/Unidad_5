@@ -26,7 +26,7 @@ Asimismo, se configura la compartición y asignación dinámica de recursos fís
 
 | Entorno / Hipervisor | Nombre de VM | Sistema Operativo | vCPU | Memoria RAM | Almacenamiento (Thin Provisioning) | Configuración de Red |
 |---|---|---|---|---|---|---|
-| **VirtualBox (Vagrant)** | `servidor-a` | Ubuntu Server 22.04 LTS | 2 vCPUs (Cap 100%) | 2048 MB (Ballooning 512 MB) | Disco dinámico VDI (30 GB máx.) | Dual: NAT (Gestión) + Host-Only (`192.168.56.11/24`) |
+| **VirtualBox (Vagrant)** | `servidor-a` | Ubuntu Server 22.04 LTS | 2 vCPUs (Cap 100%) | 2048 MB (Ballooning 512 MB) | Disco dinámico VDI (30 GB máx.) | Triple: NAT (Gestión) + Host-Only (`192.168.56.11/24`) + Puente (Bridged) |
 | **VirtualBox (Vagrant)** | `servidor-b` | Ubuntu Server 22.04 LTS | 2 vCPUs (Cap 100%) | 2048 MB (Ballooning 512 MB) | Disco dinámico VDI (30 GB máx.) | Dual: NAT (Gestión) + Host-Only (`192.168.56.12/24`) |
 | **Microsoft Hyper-V** | `U5-Tarea5.2-servidor-c` | Linux / Windows Server | 2 vCPUs (Reserva 10%) | Dinámica: 1 GB Mín / 2 GB Inicio / 4 GB Máx | Disco dinámico VHDX (`30 GB`) | Dual: Conmutador Interno (`192.168.100.10`) + Conmutador NAT |
 
@@ -113,7 +113,7 @@ Las pruebas fueron codificadas y automatizadas en los scripts `scripts/test_conn
 
 | ID | Origen | Destino | Tipo de Prueba | Comando / Acción | Resultado Esperado | Justificación Técnica del Resultado |
 |---|---|---|---|---|---|---|
-| **PR-01** | `servidor-a` | `servidor-b` | Interconexión Host-Only | `ping -c 4 192.168.56.12` | **EXITOSO (0% packet loss)** | Ambas interfaces comparten el conmutador virtual Host-Only (`vboxnet0`). Comunicación directa L2/L3. |
+| **PR-01** | `servidor-a` | `servidor-b` | Interconexión Host-Only | `ping -c 4 192.168.56.12` | **EXITOSO (0% packet loss)** | Ambas interfaces comparten el conmutador virtual Host-Only (`VirtualBox Host-Only Ethernet Adapter`). Comunicación directa L2/L3. |
 | **PR-02** | Anfitrión (Host) | `servidor-a` | Gestión Host-Only | `Test-Connection -ComputerName 192.168.56.11 -Count 2` | **EXITOSO** | El anfitrión posee una interfaz virtual (`192.168.56.1`) vinculada al segmento privado. |
 | **PR-03** | `servidor-a` | Internet (`8.8.8.8`) | Salida NAT | `ping -c 4 8.8.8.8 && traceroute 8.8.8.8` | **EXITOSO** | El adaptador NAT traduce la dirección IP interna y enruta hacia la puerta de enlace física del host. |
 | **PR-04** | Anfitrión | `servidor-a:80` | Acceso a Servicio Web | `Invoke-WebRequest -Uri "http://192.168.56.11"` | **HTTP 200 OK** | El servidor Nginx responde correctamente en el segmento Host-Only. |
@@ -126,5 +126,5 @@ Las pruebas fueron codificadas y automatizadas en los scripts `scripts/test_conn
 ## 6. Conclusiones Técnicas
 
 1. **Hipervisores Heterogéneos:** La coexistencia de Hyper-V (Tipo 1) y VirtualBox (Tipo 2) permite validar escenarios de aislamiento estrictos. Los conmutadores internos de plataformas distintas garantizan segmentación total a nivel de kernel/capa de hipervisor.
-2. **Optimización de Recursos Físicos:** El uso conjunto de aprovisionamiento fino (Thin Provisioning) y memoria dinámica (Ballooning) reduce el footprint de hardware hasta en un 65% en comparación con la asignación estática tradicional, permitiendo una densidad significativamente mayor de servidores por nodo físico.
+2. **Optimización de Recursos Físicos:** El uso conjunto de aprovisionamiento fino (Thin Provisioning) y memoria dinámica (Ballooning) evita reservar de entrada todo el espacio en disco y permite recuperar memoria ociosa hacia el anfitrión, aumentando la densidad de servidores por nodo físico.
 3. **Seguridad y Segmentación:** La arquitectura dual (NAT para egreso a Internet + Host-Only para backend) previene la exposición accidental de servicios de base de datos o APIs internas hacia la red física corporativa.

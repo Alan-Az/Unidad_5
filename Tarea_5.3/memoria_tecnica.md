@@ -95,7 +95,7 @@ flowchart TB
 - **Almacenamiento Compartido:** NFS Kernel Server exportando `/srv/nfs_storage` con directivas `rw,sync,no_subtree_check,no_root_squash` limitado por `/etc/exports` a la IP `10.55.0.20`.
 
 ### 4.4 Políticas de Seguridad Perimetral (Firewall UFW)
-- **Nodo Web (`10.55.0.20`):** Permite entrada únicamente en puertos 22 (SSH gestión) y 443 (HTTPS cliente).
+- **Nodo Web (`10.55.0.20`):** Permite entrada únicamente en puertos 22 (SSH gestión), 80 (redirección HTTP -> HTTPS) y 443 (HTTPS cliente).
 - **Nodo Datos (`10.55.0.30`):** Deniega todo tráfico entrante por defecto (`ufw default deny incoming`). Permite puerto 3306 (MySQL) y 2049 (NFS) **únicamente** desde la dirección IP `10.55.0.20`. Cualquier intento del cliente de conectar directo a la base de datos es descartado.
 
 ---
@@ -127,7 +127,7 @@ Se implementó el ciclo completo de contingencia automatizado en el script `scri
 | **3. Fallo Controlado** | Inyección de error crítico | Detención forzada de Nginx y eliminación intencional del archivo de configuración del sitio web: `systemctl stop nginx && rm -f /etc/nginx/sites-enabled/default`. | Portal inaccesible (Connection Refused). Caída crítica reproducida. |
 | **4. Restauración** | Rollback de instantánea | `VBoxManage snapshot "U5-Tarea5.3-web" restore "Snapshot_Golden_State"` y reinicio del nodo. | Restauración de estado completada. |
 | **5. Verificación Final** | Validación post-recuperación | Petición HTTPS desde el cliente y verificación del proceso Nginx activo. | HTTP 200 OK. Conexión a MariaDB y NFS restablecida. |
-| **Métrica RTO** | **Tiempo de Recuperación** | Tiempo transcurrido entre inicio de rollback y retorno del servicio a estado saludable. | **RTO Medido: 8.42 segundos**. |
+| **Métrica RTO** | **Tiempo de Recuperación** | Tiempo transcurrido entre inicio de rollback y retorno del servicio a estado saludable. | **RTO Referencial: ~8–15 s** (actualizar con el valor real medido por `manage_snapshots.ps1`). |
 
 ---
 

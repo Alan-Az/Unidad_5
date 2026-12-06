@@ -41,7 +41,14 @@ fi
 echo -e "\n[4] Trazas de ruta hacia el exterior (Traceroute):"
 traceroute -m 5 "${INTERNET_TARGET}" 2>/dev/null || echo "Traceroute finalizado."
 
-echo -e "\n[5] Verificación de carpeta compartida montada:"
+echo -e "\n[5] Prueba de aislamiento entre hipervisores (VirtualBox -> Hyper-V 192.168.100.10):"
+if ping -c 2 -W 2 192.168.100.10 > /dev/null 2>&1; then
+    echo "    [AVISO] Se alcanzó 192.168.100.10 (verificar enrutamiento en host)."
+else
+    echo "    [OK - AISLADO] Sin ruta directa hacia el segmento interno de Hyper-V."
+fi
+
+echo -e "\n[6] Verificación de carpeta compartida montada:"
 if [ -d "/mnt/shared" ]; then
     echo "    [OK] Directorio /mnt/shared disponible. Contenido:"
     ls -la /mnt/shared

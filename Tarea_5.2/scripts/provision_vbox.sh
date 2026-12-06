@@ -58,11 +58,11 @@ if [ -d "/mnt/shared" ]; then
 fi
 
 # Configuración básica de firewall UFW para pruebas de aislamiento
+# Nota: UFW permite ICMP echo-request por defecto en /etc/ufw/before.rules
 ufw default allow outgoing
 ufw default deny incoming
 ufw allow 22/tcp
 ufw allow 80/tcp
-ufw allow proto icmp
 ufw --force enable
 
 echo "[+] Aprovisionamiento completado con éxito en ${HOSTNAME_ARG}."

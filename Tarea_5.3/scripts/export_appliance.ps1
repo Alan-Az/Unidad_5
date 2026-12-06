@@ -27,9 +27,25 @@ $outputFile = Join-Path $OutputDir "$VMName.ova"
 if (Test-Path $VBoxManagePath) {
     Write-Host "Exportando máquina virtual '$VMName' a formato OVA en '$outputFile'..." -ForegroundColor Yellow
     
-    # Detener la VM si está en ejecución para garantizar consistencia del disco exportado
-    & $VBoxManagePath controlvm $VMName acpipowerbutton 2>$null
-    Start-Sleep -Seconds 3
+    # Detener la VM si está en ejecución y esperar estado 'poweroff' para garantizar consistencia del disco
+    $vmInfo = & $VBoxManagePath showvminfo $VMName --machinereadable | Out-String
+    if ($vmInfo -match 'VMState="running"') {
+        Write-Host "Apagando VM '$VMName' ordenadamente..." -ForegroundColor Yellow
+        & $VBoxManagePath controlvm $VMName acpipowerbutton 2>$null
+        $elapsed = 0
+        while ($elapsed -lt 60) {
+            Start-Sleep -Seconds 2
+            $elapsed += 2
+            $stateInfo = & $VBoxManagePath showvminfo $VMName --machinereadable | Out-String
+            if ($stateInfo -match 'VMState="poweroff"') { break }
+        }
+        $finalState = & $VBoxManagePath showvminfo $VMName --machinereadable | Out-String
+        if ($finalState -notmatch 'VMState="poweroff"') {
+            Write-Warning "El apagado ACPI excedió 60s; forzando poweroff..."
+            & $VBoxManagePath controlvm $VMName poweroff 2>$null
+            Start-Sleep -Seconds 2
+        }
+    }
 
     # Ejecutar exportación en formato OVF 2.0 / OVA empaquetado
     & $VBoxManagePath export $VMName `
