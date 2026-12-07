@@ -13,7 +13,7 @@ Esta carpeta contiene la arquitectura completa en código y los scripts de autom
 Tarea_5.2/
 ├── Vagrantfile                    # IaC multi-nodo para VirtualBox (servidor-a y servidor-b)
 ├── reporte_tecnico.md             # Reporte técnico con topología, matriz de pruebas y evidencias
-├── guion_video.md                 # Guion detallado para grabación en YouTube (cámara inf. der.)
+├── Reporte unidad 5.2.pdf         # Reporte técnico en PDF
 ├── shared_data/                   # Carpeta compartida anfitrión <-> huéspedes
 │   └── test_host_share.txt
 └── scripts/
@@ -89,6 +89,5 @@ Valida:
 
 ## 4. Entregables Asociados
 
-- **PDF del Reporte Técnico:** Generado a partir de [reporte_tecnico.md](reporte_tecnico.md).
+- **PDF del Reporte Técnico:** [Reporte unidad 5.2.pdf](Reporte%20unidad%205.2.pdf) (generado desde [reporte_tecnico.md](reporte_tecnico.md)).
 - **Código y Scripts:** Publicados en el repositorio en la carpeta `Unidad_5/Tarea_5.2/`.
-- **Video en YouTube:** Demostración con cámara web en esquina inferior derecha siguiendo el [guion_video.md](guion_video.md).

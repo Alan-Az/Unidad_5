@@ -37,39 +37,33 @@ La infraestructura se distribuye en una topología cliente/servidor aislada (`10
 flowchart TB
   subgraph ISOLATED_NET[Red Interna Aislada: 10.55.0.0/24 - Segmento u5_isolated_lan]
     direction TB
-    
     subgraph NODO_CLIENTE[Nodo Cliente]
       CLI[cliente.lab.test<br/>IP Dinámica: 10.55.0.100<br/>Vía DHCP]
     end
-
     subgraph NODO_INFRA[Nodo Infraestructura]
       DNS[Dnsmasq DNS: 10.55.0.10:53]
       DHCP[Dnsmasq DHCP: 10.55.0.10:67]
     end
-
     subgraph NODO_WEB[Nodo Web Frontend]
       NGINX[Nginx HTTPS: 10.55.0.20:443<br/>TLSv1.3 + Certificado SAN]
       APP[Aplicación PHP Integrada]
       NFS_MOUNT[Punto de Montaje NFS: /mnt/storage]
     end
-
     subgraph NODO_DATOS[Nodo Datos Backend]
       MDB[(MariaDB: 10.55.0.30:3306<br/>Base: u5_integrador)]
       NFS_SRV[Servidor NFS: 10.55.0.30:2049<br/>Export: /srv/nfs_storage]
     end
   end
-
   %% Flujos de Red Autorizados
-  CLI -->|1. Solicita IP/DNS (Broadcast UDP 67/68)| DHCP
-  CLI -->|2. Consulta DNS web.lab.test (UDP 53)| DNS
-  CLI -->|3. Tráfico Web Seguro HTTPS (TCP 443)| NGINX
+  CLI -->|1. Solicita IP/DNS Broadcast UDP 67/68| DHCP
+  CLI -->|2. Consulta DNS web.lab.test UDP 53| DNS
+  CLI -->|3. Tráfico Web Seguro HTTPS TCP 443| NGINX
   NGINX --- APP
-  APP -->|4. Consulta SQL (TCP 3306 - Solo Web)| MDB
-  NFS_MOUNT -.->|5. Montaje de Volumen (TCP 2049 - Solo Web)| NFS_SRV
-
+  APP -->|4. Consulta SQL TCP 3306 - Solo Web| MDB
+  NFS_MOUNT -.->|5. Montaje de Volumen TCP 2049 - Solo Web| NFS_SRV
   %% Flujos de Aislamiento Bloqueados por Firewall
-  CLI -.-x|BLOQUEADO POR FIREWALL UFW (TCP 3306)| MDB
-  CLI -.-x|BLOQUEADO POR FIREWALL UFW (TCP 2049)| NFS_SRV
+  CLI -.-x|BLOQUEADO POR FIREWALL UFW TCP 3306| MDB
+  CLI -.-x|BLOQUEADO POR FIREWALL UFW TCP 2049| NFS_SRV
 ```
 
 ---

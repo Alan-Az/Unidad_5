@@ -13,8 +13,12 @@ echo "[*] Iniciando aprovisionamiento en ${HOSTNAME_ARG}..."
 
 # Actualización básica de paquetes y utilidades de diagnóstico de red
 export DEBIAN_FRONTEND=noninteractive
+if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then
+    echo "nameserver 8.8.8.8" > /etc/resolv.conf
+fi
+sed -i 's|https\?://mirrors\.edge\.kernel\.org/ubuntu|http://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list
 apt-get update -y
-apt-get install -y net-tools traceroute curl iperf3 iputils-ping ufw nginx
+apt-get install -y net-tools traceroute curl iputils-ping ufw nginx
 
 # Configurar resolución local en /etc/hosts
 cat <<EOF >> /etc/hosts

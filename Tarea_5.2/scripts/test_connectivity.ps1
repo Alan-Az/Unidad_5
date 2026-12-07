@@ -47,13 +47,13 @@ Run-Test "Prueba ICMP (Ping) Anfitrión -> Servidor B ($ServerB_IP)" {
 }
 
 # 3. Acceso al servicio HTTP en Servidor A
-Run-Test "Acceso a Servicio Web HTTP en Servidor A ($ServerA_IP:80)" {
+Run-Test "Acceso a Servicio Web HTTP en Servidor A (${ServerA_IP}:80)" {
     $req = Invoke-WebRequest -Uri "http://$ServerA_IP" -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop
     "Código de respuesta HTTP $($req.StatusCode). Servicio funcionando."
 }
 
 # 4. Acceso al servicio HTTP en Servidor B
-Run-Test "Acceso a Servicio Web HTTP en Servidor B ($ServerB_IP:80)" {
+Run-Test "Acceso a Servicio Web HTTP en Servidor B (${ServerB_IP}:80)" {
     $req = Invoke-WebRequest -Uri "http://$ServerB_IP" -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop
     "Código de respuesta HTTP $($req.StatusCode). Servicio funcionando."
 }

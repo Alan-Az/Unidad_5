@@ -37,43 +37,50 @@ Asimismo, se configura la compartición y asignación dinámica de recursos fís
 ```mermaid
 flowchart TB
   subgraph FISICA[Capa Física y Conectividad Externa]
-    LAN[Switch / Red Física LAN Empresarial]
+    LAN["Switch / Red Física LAN Empresarial"]
     INTERNET((Internet))
   end
-
   subgraph ANFITRION[Equipo Anfitrión - Windows Host]
     NIC_PHY[Adaptador Físico de Red]
     VBOX_NET[Adaptador VirtualBox Host-Only: 192.168.56.1]
     HYPERV_NET[vEthernet Conmutador Interno: 192.168.100.1]
-    SHARED_DIR[Directorio Compartido: /shared_data]
+    SHARED_DIR["Directorio Compartido: /shared_data"]
   end
-
   subgraph VBOX_ENV[Hipervisor 1: Oracle VirtualBox]
     direction TB
     VM_A["servidor-a<br/>IP Host-Only: 192.168.56.11<br/>Web Nginx (Puerto 80)"]
     VM_B["servidor-b<br/>IP Host-Only: 192.168.56.12<br/>Servicio Backend"]
     VBOX_NAT[Motor NAT VirtualBox]
-    
     VM_A ---|Host-Only Segment| VBOX_NET
     VM_B ---|Host-Only Segment| VBOX_NET
     VM_A -.->|Salida NAT| VBOX_NAT
     VM_B -.->|Salida NAT| VBOX_NAT
-    SHARED_DIR ===|Synced Folder /mnt/shared| VM_A
-    SHARED_DIR ===|Synced Folder /mnt/shared| VM_B
+    SHARED_DIR ==>|"Synced Folder /mnt/shared"| VM_A
+    SHARED_DIR ==>|"Synced Folder /mnt/shared"| VM_B
   end
-
   subgraph HYPERV_ENV[Hipervisor 2: Microsoft Hyper-V]
     VM_C["servidor-c<br/>IP Interna: 192.168.100.10<br/>VHDX Dinámico 30GB"]
-    HYPERV_NAT[Hyper-V NAT Switch: 192.168.200.0/24]
-
+    HYPERV_NAT["Hyper-V NAT Switch: 192.168.200.0/24"]
     VM_C ---|Internal Switch| HYPERV_NET
     VM_C -.->|NAT Switch| HYPERV_NAT
   end
-
   NIC_PHY <--> LAN
   VBOX_NAT -.-> NIC_PHY
   HYPERV_NAT -.-> NIC_PHY
   NIC_PHY <--> INTERNET
+```
+
+```text
+[Red Física LAN / Internet] <---> [NIC Física Windows Host]
+                                       |
+        +------------------------------+------------------------------+
+        | (Bridged / NAT)                                             | (NAT)
+        v                                                             v
+[Oracle VirtualBox]                                          [Microsoft Hyper-V]
+  ├── Host-Only: 192.168.56.1 (Windows)                        ├── Switch Interno: 192.168.100.1
+  ├── servidor-a: 192.168.56.11 (Host-Only) + Bridged + NAT    ├── Switch NAT: 192.168.200.0/24
+  ├── servidor-b: 192.168.56.12 (Host-Only) + NAT              └── servidor-c: 192.168.100.10 (VHDX)
+  └── Carpeta compartida: ./shared_data <-> /mnt/shared
 ```
 
 ---

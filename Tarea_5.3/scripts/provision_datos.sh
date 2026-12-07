@@ -9,6 +9,16 @@ set -euo pipefail
 echo "[*] [DATOS] Configurando MariaDB y Almacenamiento NFS..."
 
 export DEBIAN_FRONTEND=noninteractive
+cat <<'APT' > /etc/apt/apt.conf.d/99fix-vbox-nat
+Acquire::ForceIPv4 "true";
+Acquire::http::Pipeline-Depth "0";
+Acquire::https::Pipeline-Depth "0";
+Acquire::Retries "5";
+APT
+if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then
+    echo "nameserver 8.8.8.8" > /etc/resolv.conf
+fi
+sed -i 's|https\?://mirrors\.edge\.kernel\.org/ubuntu|http://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list
 apt-get update -y
 apt-get install -y mariadb-server nfs-kernel-server ufw net-tools
 

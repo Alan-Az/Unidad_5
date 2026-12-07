@@ -13,8 +13,8 @@ Esta carpeta contiene la arquitectura completa en código (IaC), aprovisionamien
 Tarea_5.3/
 ├── Vagrantfile                      # IaC multi-nodo: 4 VMs (infra, datos, web, cliente)
 ├── memoria_tecnica.md               # Memoria técnica completa con topología, métricas y RTO
+├── Reporte unidad 5.3.pdf         # Memoria técnica final en PDF
 ├── manual_reconstruccion.md         # Guía de despliegue paso a paso y comandos de replicación
-├── guion_video.md                   # Guion para grabación de video en YouTube (cámara inf. der.)
 └── scripts/
     ├── provision_infra.sh           # Aprovisionamiento DNS y DHCP con Dnsmasq (10.55.0.10)
     ├── provision_datos.sh           # MariaDB + Servidor NFS + Firewall UFW (10.55.0.30)
@@ -47,7 +47,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\export_appliance.ps1
 
 ## Documentación y Entregables
 
-- **Memoria Técnica en PDF:** Generada a partir de [memoria_tecnica.md](memoria_tecnica.md).
+- **Memoria Técnica en PDF:** [Reporte unidad 5.3.pdf](Reporte%20unidad%205.3.pdf) (generado desde [memoria_tecnica.md](memoria_tecnica.md)).
 - **Manual de Reconstrucción:** Disponible en [manual_reconstruccion.md](manual_reconstruccion.md).
 - **Código Fuente y Scripts:** Versionados en Git bajo la carpeta `Unidad_5/Tarea_5.3/`.
-- **Video Demostrativo en YouTube:** Grabación integral con cámara web en la esquina inferior derecha guiada por [guion_video.md](guion_video.md).

@@ -9,9 +9,8 @@
 El proyecto se encuentra estructurado en tres tareas técnicas modulares conforme a la rúbrica oficial de la unidad:
 
 ### 1. [Tarea 5.1: Estudio Analítico de Arquitecturas de Virtualización e Hipervisores](Tarea_5.1/)
-- **Documento Analítico:** [estudio_analitico.md](Tarea_5.1/estudio_analitico.md) — Análisis de Hipervisores Tipo 1 (Bare-Metal: Proxmox VE, VMware ESXi, Hyper-V), Hipervisores Tipo 2 (Hosted: VirtualBox, VMware Workstation, KVM/QEMU) y Contenedores de SO.
+- **Documento Analítico:** [estudio_analitico.md](Tarea_5.1/estudio_analitico.md) y [Reporte unidad 5.1.pdf](Tarea_5.1/Reporte%20unidad%205.1.pdf) — Análisis de Hipervisores Tipo 1 (Bare-Metal: Proxmox VE, VMware ESXi, Hyper-V), Hipervisores Tipo 2 (Hosted: VirtualBox, VMware Workstation, KVM/QEMU) y Contenedores de SO.
 - **Tabla Comparativa Técnica:** Evaluación rigurosa de sobrecarga de hardware (overhead), administración de memoria (overcommit/ballooning), almacenamiento compartido y rendimiento de red.
-- **Guion de Exposición YouTube:** [guion_video.md](Tarea_5.1/guion_video.md) con cámara en esquina inferior derecha y análisis de escala organizacional.
 
 ### 2. [Tarea 5.2: Despliegue de Entorno Virtualizado y Gestión de Redes Virtuales](Tarea_5.2/)
 - **Multi-Hipervisor:** Despliegue automatizado en Oracle VirtualBox (Tipo 2) mediante Vagrant y en Microsoft Hyper-V (Tipo 1) mediante PowerShell.

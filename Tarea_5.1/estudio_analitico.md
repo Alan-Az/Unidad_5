@@ -1,8 +1,8 @@
 # Estudio analítico de arquitecturas de virtualización e hipervisores
 
 **Unidad 5 — Tarea 5.1**  
-**Alumno:** ____________________  
-**Asignatura y fecha:** ____________________
+**Alumno:** Alan Azeim Rdz. Villanueva  
+**Fecha:** 6 de diciembre de 2026
 
 ## Introducción
 
@@ -26,15 +26,15 @@ Un hipervisor tipo 1 se sitúa en la capa de virtualización que administra el h
 
 ```mermaid
 flowchart TB
-  subgraph V1[Máquina virtual 1]
-    A1[Aplicación] --> O1[Sistema invitado]
+  subgraph T1_V1[Máquina virtual 1]
+    T1_A1[Aplicación] --> T1_O1[Sistema invitado]
   end
-  subgraph V2[Máquina virtual 2]
-    A2[Aplicación] --> O2[Sistema invitado]
+  subgraph T1_V2[Máquina virtual 2]
+    T1_A2[Aplicación] --> T1_O2[Sistema invitado]
   end
-  O1 --> H[Hipervisor y componentes de administración]
-  O2 --> H
-  H --> F[Hardware físico: CPU, RAM, disco y red]
+  T1_O1 --> T1_H[Hipervisor y componentes de administración]
+  T1_O2 --> T1_H
+  T1_H --> T1_F[Hardware físico: CPU, RAM, disco y red]
 ```
 
 Su utilidad aumenta cuando se necesitan varias VM, administración centralizada y, según producto e infraestructura, funciones de clúster o almacenamiento compartido. Su instalación y operación pueden requerir un equipo dedicado y conocimientos de administración.
@@ -45,10 +45,10 @@ Un hipervisor tipo 2 funciona como aplicación sobre un sistema operativo anfitr
 
 ```mermaid
 flowchart TB
-  V1[VM 1: aplicaciones y sistema invitado] --> H[Aplicación de virtualización]
-  V2[VM 2: aplicaciones y sistema invitado] --> H
-  H --> SO[Sistema operativo anfitrión]
-  SO --> F[Hardware físico: CPU, RAM, disco y red]
+  T2_V1[VM 1: aplicaciones y sistema invitado] --> T2_H[Aplicación de virtualización]
+  T2_V2[VM 2: aplicaciones y sistema invitado] --> T2_H
+  T2_H --> T2_SO[Sistema operativo anfitrión]
+  T2_SO --> T2_F[Hardware físico: CPU, RAM, disco y red]
 ```
 
 La clasificación es un modelo explicativo: la ruta real de ejecución depende de la plataforma, de la aceleración disponible y de si coexisten otros componentes de virtualización.
@@ -59,9 +59,9 @@ La consigna enumera KVM/QEMU entre los sistemas hosted. Sin embargo, KVM está i
 
 ```mermaid
 flowchart TB
-  VM[Máquina virtual y sistema invitado] --> Q[QEMU: proceso y dispositivos virtuales]
-  Q --> K[KVM integrado en el núcleo Linux]
-  K --> F[Hardware físico con aceleración compatible]
+  KVM_VM[Máquina virtual y sistema invitado] --> KVM_Q[QEMU: proceso y dispositivos virtuales]
+  KVM_Q --> KVM_K[KVM integrado en el núcleo Linux]
+  KVM_K --> KVM_F[Hardware físico con aceleración compatible]
 ```
 
 ## 5. Contenedores de sistema operativo
@@ -70,10 +70,10 @@ Un contenedor aísla procesos y recursos, pero comparte el núcleo del sistema a
 
 ```mermaid
 flowchart TB
-  C1[Contenedor 1: aplicación y dependencias] --> M[Motor de contenedores]
-  C2[Contenedor 2: aplicación y dependencias] --> M
-  M --> N[Núcleo compartido del anfitrión]
-  N --> F[Hardware físico]
+  CNT_C1[Contenedor 1: aplicación y dependencias] --> CNT_M[Motor de contenedores]
+  CNT_C2[Contenedor 2: aplicación y dependencias] --> CNT_M
+  CNT_M --> CNT_N[Núcleo compartido del anfitrión]
+  CNT_N --> CNT_F[Hardware físico]
 ```
 
 ## 6. Comparación técnica

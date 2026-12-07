@@ -9,6 +9,16 @@ set -euo pipefail
 echo "[*] [WEB] Configurando Servidor HTTPS, Conexión a Base de Datos y NFS..."
 
 export DEBIAN_FRONTEND=noninteractive
+cat <<'APT' > /etc/apt/apt.conf.d/99fix-vbox-nat
+Acquire::ForceIPv4 "true";
+Acquire::http::Pipeline-Depth "0";
+Acquire::https::Pipeline-Depth "0";
+Acquire::Retries "5";
+APT
+if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then
+    echo "nameserver 8.8.8.8" > /etc/resolv.conf
+fi
+sed -i 's|https\?://mirrors\.edge\.kernel\.org/ubuntu|http://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list
 apt-get update -y
 apt-get install -y nginx php-fpm php-mysql nfs-common openssl mariadb-client ufw curl
 
@@ -166,7 +176,7 @@ EOF
 # Ajustar versión de PHP en socket
 PHP_SOCK=$(find /run/php/ -name "php*-fpm.sock" | head -n 1)
 if [ -n "$PHP_SOCK" ]; then
-    sed -i "s|unix:/run/php/php-fpm.sock|$PHP_SOCK|" /etc/nginx/sites-available/default
+    sed -i "s|unix:/run/php/php-fpm.sock|unix:$PHP_SOCK|" /etc/nginx/sites-available/default
 fi
 
 systemctl restart nginx

@@ -9,6 +9,10 @@ set -euo pipefail
 echo "[*] [INFRA] Configurando servidor DNS y DHCP con Dnsmasq..."
 
 export DEBIAN_FRONTEND=noninteractive
+if ! getent hosts archive.ubuntu.com >/dev/null 2>&1; then
+    echo "nameserver 8.8.8.8" > /etc/resolv.conf
+fi
+sed -i 's|https\?://mirrors\.edge\.kernel\.org/ubuntu|http://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list
 apt-get update -y
 # Deshabilitar systemd-resolved en puerto 53 para evitar conflicto con dnsmasq
 systemctl stop systemd-resolved || true

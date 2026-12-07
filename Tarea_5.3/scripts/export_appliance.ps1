@@ -10,7 +10,7 @@
 [CmdletBinding()]
 param (
     [string]$VMName = "U5-Tarea5.3-web",
-    [string]$OutputDir = "C:\Dev\Rriojas\Unidad_5\Tarea_5.3\appliances",
+    [string]$OutputDir = (Join-Path (Split-Path -Parent $PSScriptRoot) "appliances"),
     [string]$VBoxManagePath = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 )
 
